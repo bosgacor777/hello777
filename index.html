@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamus Vocab — Latihan Ringan & Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .blur-meaning {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .blur-meaning:hover, .blur-meaning.revealed {
+      filter: blur(0);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          V
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900">kamus<span class="text-brand-600">.vocab</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">Micro-Learning</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-xs">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>Tambah Vocab</span>
+        </button>
+
+        <button onclick="openQuizSetup()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 transition shadow-sm shadow-brand-600/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Mini Quiz</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- HERO & PROGRESS CARD -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 mb-6 shadow-xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">
+            <span>English Vocabulary Bank</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Kumpulan Kosakata Bahasa Inggris</h1>
+          <p class="text-sm text-slate-500 mt-1">Pelajari arti, dengarkan pelafalan, tandai yang sudah hafal, atau tambah kosakata pribadimu kapan saja.</p>
+        </div>
+
+        <!-- STATS PILLS -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Total Kata</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statMastered" class="text-xl sm:text-2xl font-extrabold text-emerald-600">0</div>
+            <div class="text-[11px] font-semibold text-emerald-700">Sudah Hafal</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statFav" class="text-xl sm:text-2xl font-extrabold text-amber-600">0</div>
+            <div class="text-[11px] font-semibold text-amber-700">Favorit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-slate-600">Progres Penguasaan Kosakata</span>
+          <span id="progressText" class="text-brand-600 font-bold">0% (0/0)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS: SEARCH, FILTER, TOGGLES -->
+    <section class="space-y-3 mb-6">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari kata Inggris, arti Indonesia, atau contoh kalimat..."
+            oninput="renderVocab()"
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          />
+        </div>
+
+        <!-- Category Select -->
+        <select id="posFilter" onchange="renderVocab()" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+          <option value="ALL">Semua Kelas Kata</option>
+          <option value="Verb">Verb (Kata Kerja)</option>
+          <option value="Noun">Noun (Kata Benda)</option>
+          <option value="Adjective">Adjective (Kata Sifat)</option>
+          <option value="Adverb">Adverb (Kata Keterangan)</option>
+          <option value="Idiom">Idiom / Phrase</option>
+        </select>
+
+        <!-- Sort Select -->
+        <select id="sortFilter" onchange="renderVocab()" class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+          <option value="newest">Terbaru Ditambahkan</option>
+          <option value="az">Abjad (A - Z)</option>
+          <option value="za">Abjad (Z - A)</option>
+        </select>
+      </div>
+
+      <!-- Status Tabs & Utility Toggles -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Filter Status Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" id="statusTabs">
+          <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Semua</button>
+          <button onclick="setStatusFilter('UNMASTERED')" data-status="UNMASTERED" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Belum Hafal</button>
+          <button onclick="setStatusFilter('MASTERED')" data-status="MASTERED" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Sudah Hafal</button>
+          <button onclick="setStatusFilter('FAVORITE')" data-status="FAVORITE" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Favorit ⭐</button>
+        </div>
+
+        <!-- Right Tools: Blur Mode & Backup -->
+        <div class="flex items-center gap-2">
+          <button id="blurToggleBtn" onclick="toggleBlurMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
+            <span id="blurToggleLabel">Sembunyikan Arti</span>
+          </button>
+
+          <button onclick="openBackupModal()" title="Export / Import Data Vocab" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Backup</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT COUNT -->
+    <div class="flex items-center justify-between mb-3 text-xs font-medium text-slate-500">
+      <span id="showingCount">Menampilkan 0 kosakata</span>
+      <span id="blurHint" class="hidden text-brand-600 font-semibold">💡 Klik arti yang buram untuk mengintip jawaban</span>
+    </div>
+
+    <!-- VOCAB CARDS GRID -->
+    <section id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards injected by JS -->
+    </section>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center my-4">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">📭</div>
+      <h3 class="text-base font-bold text-slate-800">Tidak ada kosakata ditemukan</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-4">Coba ubah kata kunci pencarian, reset filter, atau tambahkan kosakata baru.</p>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 transition">Reset Filter</button>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Data kosakata tersimpan otomatis di browser lokal kamu (LocalStorage).</span>
+      <span>Gunakan fitur <strong>Backup</strong> untuk menyimpan/memindahkan daftar vocab ke perangkat lain.</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: TAMBAH / EDIT VOCAB (SATUAN & BULK PASTE)
+  ========================================================= -->
+  <div id="vocabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-xl overflow-hidden animate-fadeIn">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base font-extrabold text-slate-900">Tambah Kosakata Baru</h2>
+        <button onclick="closeAddModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">✕</button>
+      </div>
+
+      <!-- Mode Switcher (Only when adding new) -->
+      <div id="addModeTabs" class="px-5 pt-3 flex gap-2 border-b border-slate-100">
+        <button onclick="switchAddTab('single')" id="tabSingle" class="pb-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-600">Tambah Satuan</button>
+        <button onclick="switchAddTab('bulk')" id="tabBulk" class="pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">Tambah Banyak Sekaligus (Bulk)</button>
+      </div>
+
+      <!-- FORM SATUAN -->
+      <form id="singleForm" onsubmit="saveSingleVocab(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="editId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Bahasa Inggris *</label>
+            <input id="inputWord" type="text" required placeholder="Contoh: Resilient" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas Kata</label>
+            <select id="inputPos" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-brand-500">
+              <option value="Verb">Verb</option>
+              <option value="Noun">Noun</option>
+              <option value="Adjective">Adjective</option>
+              <option value="Adverb">Adverb</option>
+              <option value="Idiom">Idiom</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Arti Bahasa Indonesia *</label>
+          <input id="inputMeaning" type="text" required placeholder="Contoh: Tangguh, cepat pulih" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Contoh Kalimat Inggris <span class="font-normal text-slate-400">(opsional)</span></label>
+          <input id="inputExample" type="text" placeholder="Contoh: Children are often very resilient." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Terjemahan Contoh <span class="font-normal text-slate-400">(opsional)</span></label>
+          <input id="inputExampleId" type="text" placeholder="Contoh: Anak-anak sering kali sangat tangguh." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-xs">Simpan Kosakata</button>
+        </div>
+      </form>
+
+      <!-- FORM BULK PASTE -->
+      <form id="bulkForm" onsubmit="saveBulkVocab(event)" class="hidden p-5 space-y-3.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Format 1 baris per kata (pisahkan dengan tanda <code class="bg-white px-1 py-0.5 rounded border">|</code>):</p>
+          <p class="font-mono text-[11px] text-brand-700">Kata | Kelas Kata | Arti | Contoh Kalimat</p>
+          <p class="text-[11px] text-slate-500">Bisa juga cukup 2 bagian saja: <code class="font-mono">Kata | Arti</code></p>
+        </div>
+
+        <div>
+          <textarea id="bulkTextarea" rows="6" required placeholder="Abundant | Adjective | Melimpah | We have abundant evidence.&#10;Compel | Verb | Memaksa | Illness compelled him to stay home.&#10;Inevitable | Tidak terhindarkan" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:border-brand-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-xs">Tambahkan Semua</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: MINI QUIZ TIME ATTACK (ALA EDU.DIKSI.ORG)
+  ========================================================= -->
+  <div id="quizModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden">
+
+      <!-- STEP A: QUIZ CONFIG -->
+      <div id="quizConfigView" class="p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Mini Game</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Time Attack Vocab</h2>
+          </div>
+          <button onclick="closeQuizModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">Pilih Durasi Waktu</label>
+            <div class="grid grid-cols-3 gap-2.5" id="durationOptions">
+              <button type="button" onclick="selectDuration(60)" data-sec="60" class="dur-btn py-2.5 rounded-xl text-xs font-extrabold border-2 border-brand-600 bg-brand-50 text-brand-700">1 Menit</button>
+              <button type="button" onclick="selectDuration(120)" data-sec="120" class="dur-btn py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">2 Menit</button>
+              <button type="button" onclick="selectDuration(300)" data-sec="300" class="dur-btn py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">5 Menit</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Sumber Kosakata</label>
+            <select id="quizSource" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+              <option value="ALL">Semua Kosakata</option>
+              <option value="UNMASTERED">Hanya yang Belum Hafal</option>
+              <option value="FAVORITE">Hanya Favorit ⭐</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Arah Terjemahan</label>
+            <select id="quizDirection" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+              <option value="EN_ID">Inggris → Indonesia</option>
+              <option value="ID_EN">Indonesia → Inggris</option>
+              <option value="MIX">Campuran (Acak)</option>
+            </select>
+          </div>
+
+          <button onclick="startQuiz()" class="w-full py-3 rounded-xl text-sm font-extrabold bg-brand-600 text-white hover:bg-brand-700 transition shadow-md shadow-brand-600/20 mt-2">
+            Mulai Tantangan ⚡
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP B: QUIZ PLAYING -->
+      <div id="quizPlayView" class="hidden p-6">
+        <!-- Top Bar: Timer, Score, Streak -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span id="quizTimer" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-mono text-sm font-extrabold">01:00</span>
+            <span id="quizStreak" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">🔥 0x</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-500">Skor: <strong id="quizScore" class="text-brand-600 text-base">0</strong></span>
+            <button onclick="endQuiz()" class="text-xs font-semibold text-rose-500 hover:underline">Akhiri</button>
+          </div>
+        </div>
+
+        <!-- Time Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+          <div id="quizTimeBar" class="h-full bg-brand-600 transition-all duration-1000 linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Question Box -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 text-center mb-4">
+          <span id="quizPromptLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Apa arti dari kata ini?</span>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <h3 id="quizQuestionWord" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Word</h3>
+            <button id="quizSpeakBtn" onclick="speakQuizWord()" class="p-1.5 rounded-lg bg-white border border-slate-200 text-brand-600 hover:bg-brand-50" title="Dengarkan">
+              🔊
+            </button>
+          </div>
+          <span id="quizQuestionPos" class="inline-block mt-1.5 text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-500">Verb</span>
+        </div>
+
+        <!-- Options -->
+        <div id="quizOptions" class="space-y-2.5">
+          <!-- Options injected by JS -->
+        </div>
+      </div>
+
+      <!-- STEP C: QUIZ RESULT -->
+      <div id="quizResultView" class="hidden p-6 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3 text-2xl font-extrabold">
+          🏆
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900">Waktu Habis!</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Berikut ringkasan sesi latihan kamu</p>
+
+        <div class="grid grid-cols-3 gap-2.5 my-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div id="resScore" class="text-xl font-extrabold text-brand-600">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Total Skor</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div id="resCorrect" class="text-xl font-extrabold text-emerald-600">0/0</div>
+            <div class="text-[11px] font-semibold text-emerald-700">Benar</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div id="resStreak" class="text-xl font-extrabold text-amber-600">0x</div>
+            <div class="text-[11px] font-semibold text-amber-700">Max Streak</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button onclick="closeQuizModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Kembali ke Kamus</button>
+          <button onclick="openQuizSetup()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700">Main Lagi</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: BACKUP / EXPORT / IMPORT / RESET
+  ========================================================= -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Kelola & Backup Data Vocab</h3>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Unduh seluruh kosakata beserta status hafalanmu dalam format JSON, atau muat kembali file backup.</p>
+
+      <div class="space-y-2.5">
+        <button onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 flex items-center justify-center gap-2">
+          <span>⬇️ Download Backup (.json)</span>
+        </button>
+
+        <label class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-2 cursor-pointer">
+          <span>⬆️ Import File Backup (.json)</span>
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+        </label>
+
+        <hr class="my-3 border-slate-100" />
+
+        <button onclick="resetToDefault()" class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+          Reset ke Daftar Vocab Bawaan Awal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC & DATA VOCAB
+  ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. DAFTAR VOCAB BAWAAN (Kamu bebas menambah/mengedit langsung di sini)
+    // =========================================================================
+    const DEFAULT_VOCAB = [
+      { id: 1, word: "Abandon", pos: "Verb", meaning: "Meninggalkan, menelantarkan", example: "Never abandon your dreams when things get tough.", exampleId: "Jangan pernah meninggalkan mimpimu saat keadaan menjadi sulit.", mastered: false, favorite: false },
+      { id: 2, word: "Abundant", pos: "Adjective", meaning: "Melimpah, berlimpah ruah", example: "The region has abundant natural resources.", exampleId: "Wilayah tersebut memiliki sumber daya alam yang melimpah.", mastered: false, favorite: false },
+      { id: 3, word: "Accurate", pos: "Adjective", meaning: "Akurat, tepat, saksama", example: "She gave an accurate description of the event.", exampleId: "Dia memberikan gambaran yang akurat tentang kejadian itu.", mastered: false, favorite: false },
+      { id: 4, word: "Acquire", pos: "Verb", meaning: "Memperoleh, mendapatkan", example: "Students acquire new skills through practice.", exampleId: "Siswa memperoleh keterampilan baru melalui latihan.", mastered: false, favorite: false },
+      { id: 5, word: "Adversity", pos: "Noun", meaning: "Kesulitan, kemalangan, musibah", example: "He showed great courage in the face of adversity.", exampleId: "Dia menunjukkan keberanian besar dalam menghadapi kesulitan.", mastered: false, favorite: false },
+      { id: 6, word: "Ambiguous", pos: "Adjective", meaning: "Bermakna ganda, tidak jelas", example: "His answer was deliberately ambiguous.", exampleId: "Jawabannya sengaja dibuat tidak jelas.", mastered: false, favorite: false },
+      { id: 7, word: "Anticipate", pos: "Verb", meaning: "Mengantisipasi, mengharapkan", example: "We anticipate a large crowd at the concert.", exampleId: "Kami mengantisipasi kerumunan besar di konser tersebut.", mastered: false, favorite: false },
+      { id: 8, word: "Benevolent", pos: "Adjective", meaning: "Baik hati, dermawan", example: "A benevolent donor funded the new library.", exampleId: "Seorang donatur dermawan mendanai perpustakaan baru itu.", mastered: false, favorite: false },
+      { id: 9, word: "Candid", pos: "Adjective", meaning: "Jujur, terus terang, apa adanya", example: "Thank you for your candid feedback.", exampleId: "Terima kasih atas masukan jujurmu.", mastered: false, favorite: false },
+      { id: 10, word: "Collaborate", pos: "Verb", meaning: "Bekerja sama, berkolaborasi", example: "Researchers collaborated on the climate project.", exampleId: "Para peneliti berkolaborasi dalam proyek iklim tersebut.", mastered: false, favorite: false },
+      { id: 11, word: "Comprehend", pos: "Verb", meaning: "Memahami, mengerti", example: "It is hard to comprehend the scale of the universe.", exampleId: "Sulit untuk memahami luasnya alam semesta.", mastered: false, favorite: false },
+      { id: 12, word: "Consequence", pos: "Noun", meaning: "Akibat, konsekuensi", example: "Every decision has its own consequence.", exampleId: "Setiap keputusan memiliki konsekuensinya sendiri.", mastered: false, favorite: false },
+      { id: 13, word: "Crucial", pos: "Adjective", meaning: "Sangat penting, krusial", example: "Time management is crucial during exams.", exampleId: "Manajemen waktu sangat penting selama ujian.", mastered: false, favorite: false },
+      { id: 14, word: "Deteriorate", pos: "Verb", meaning: "Memburuk, merosot", example: "The weather began to deteriorate rapidly.", exampleId: "Cuaca mulai memburuk dengan cepat.", mastered: false, favorite: false },
+      { id: 15, word: "Diligent", pos: "Adjective", meaning: "Rajin, tekun", example: "She is a diligent student who always finishes early.", exampleId: "Dia adalah siswa tekun yang selalu selesai lebih awal.", mastered: false, favorite: false },
+      { id: 16, word: "Eloquent", pos: "Adjective", meaning: "Fasih berbicara, pandai bertutur", example: "The speaker delivered an eloquent speech.", exampleId: "Pembicara itu menyampaikan pidato yang sangat fasih.", mastered: false, favorite: false },
+      { id: 17, word: "Enhance", pos: "Verb", meaning: "Meningkatkan, memperbagus", example: "Reading daily will enhance your vocabulary.", exampleId: "Membaca setiap hari akan meningkatkan kosakatamu.", mastered: false, favorite: false },
+      { id: 18, word: "Ephemeral", pos: "Adjective", meaning: "Sementara, singkat, fana", example: "Fame on social media is often ephemeral.", exampleId: "Ketenaran di media sosial sering kali bersifat sementara.", mastered: false, favorite: false },
+      { id: 19, word: "Fluctuate", pos: "Verb", meaning: "Naik turun, berfluktuasi", example: "Prices fluctuate depending on supply and demand.", exampleId: "Harga naik turun bergantung pada penawaran dan permintaan.", mastered: false, favorite: false },
+      { id: 20, word: "Inevitable", pos: "Adjective", meaning: "Tidak terhindarkan, pasti terjadi", example: "Change is an inevitable part of life.", exampleId: "Perubahan adalah bagian hidup yang tidak terhindarkan.", mastered: false, favorite: false },
+      { id: 21, word: "Meticulous", pos: "Adjective", meaning: "Sangat teliti, cermat", example: "He keeps meticulous records of every expense.", exampleId: "Dia menyimpan catatan yang sangat teliti untuk setiap pengeluaran.", mastered: false, favorite: false },
+      { id: 22, word: "Obsolete", pos: "Adjective", meaning: "Usang, ketinggalan zaman", example: "Floppy disks are now completely obsolete.", exampleId: "Disket sekarang sudah sepenuhnya usang.", mastered: false, favorite: false },
+      { id: 23, word: "Persevere", pos: "Verb", meaning: "Bertekun, gigih bertahan", example: "You must persevere even when progress feels slow.", exampleId: "Kamu harus gigih bertahan bahkan saat kemajuan terasa lambat.", mastered: false, favorite: false },
+      { id: 24, word: "Scrutinize", pos: "Verb", meaning: "Memeriksa dengan cermat", example: "The editor scrutinized every line of the article.", exampleId: "Editor memeriksa setiap baris artikel dengan cermat.", mastered: false, favorite: false }
+    ];
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "kamus_vocab_edu_clone_v1";
+    let vocabList = [];
+    let currentStatusFilter = "ALL";
+    let blurMode = false;
+
+    function loadVocab() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          vocabList = JSON.parse(saved);
+        } catch (e) {
+          vocabList = [...DEFAULT_VOCAB];
+        }
+      } else {
+        vocabList = [...DEFAULT_VOCAB];
+        saveToStorage();
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabList));
+      updateStats();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    // =========================================================================
+    // 3. RENDER KAMUS & FILTERING
+    // =========================================================================
+    function updateStats() {
+      const total = vocabList.length;
+      const mastered = vocabList.filter(v => v.mastered).length;
+      const fav = vocabList.filter(v => v.favorite).length;
+      const pct = total === 0 ? 0 : Math.round((mastered / total) * 100);
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statMastered").textContent = mastered;
+      document.getElementById("statFav").textContent = fav;
+      document.getElementById("progressText").textContent = `${pct}% (${mastered}/${total})`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll(".status-tab").forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = "status-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition";
+        } else {
+          btn.className = "status-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition";
+        }
+      });
+      renderVocab();
+    }
+
+    function toggleBlurMode() {
+      blurMode = !blurMode;
+      const btn = document.getElementById("blurToggleBtn");
+      const label = document.getElementById("blurToggleLabel");
+      const hint = document.getElementById("blurHint");
+
+      if (blurMode) {
+        btn.classList.add("border-brand-500", "bg-brand-50", "text-brand-700");
+        label.textContent = "Mode Hafalan: ON";
+        hint.classList.remove("hidden");
+      } else {
+        btn.classList.remove("border-brand-500", "bg-brand-50", "text-brand-700");
+        label.textContent = "Sembunyikan Arti";
+        hint.classList.add("hidden");
+      }
+      renderVocab();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("posFilter").value = "ALL";
+      setStatusFilter("ALL");
+    }
+
+    function getPosBadgeColor(pos) {
+      const map = {
+        Verb: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+        Noun: "bg-sky-50 text-sky-700 border-sky-200/80",
+        Adjective: "bg-purple-50 text-purple-700 border-purple-200/80",
+        Adverb: "bg-teal-50 text-teal-700 border-teal-200/80",
+        Idiom: "bg-rose-50 text-rose-700 border-rose-200/80"
+      };
+      return map[pos] || "bg-slate-100 text-slate-700 border-slate-200";
+    }
+
+    function renderVocab() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const posVal = document.getElementById("posFilter").value;
+      const sortVal = document.getElementById("sortFilter").value;
+
+      let filtered = vocabList.filter(item => {
+        const matchQuery =
+          item.word.toLowerCase().includes(query) ||
+          item.meaning.toLowerCase().includes(query) ||
+          (item.example && item.example.toLowerCase().includes(query));
+
+        const matchPos = posVal === "ALL" || item.pos === posVal;
+
+        const matchStatus =
+          currentStatusFilter === "ALL" ||
+          (currentStatusFilter === "MASTERED" && item.mastered) ||
+          (currentStatusFilter === "UNMASTERED" && !item.mastered) ||
+          (currentStatusFilter === "FAVORITE" && item.favorite);
+
+        return matchQuery && matchPos && matchStatus;
+      });
+
+      if (sortVal === "az") {
+        filtered.sort((a, b) => a.word.localeCompare(b.word));
+      } else if (sortVal === "za") {
+        filtered.sort((a, b) => b.word.localeCompare(a.word));
+      } else {
+        filtered.sort((a, b) => b.id - a.id);
+      }
+
+      const grid = document.getElementById("vocabGrid");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("showingCount").textContent = `Menampilkan ${filtered.length} dari ${vocabList.length} kosakata`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(item => `
+        <article class="bg-white rounded-2xl border ${item.mastered ? 'border-emerald-200 bg-emerald-50/15' : 'border-slate-200/90'} p-4 sm:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-slate-300 transition">
+          <div>
+            <!-- Top row: Word + Audio + Actions -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">${escapeHtml(item.word)}</h3>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${getPosBadgeColor(item.pos)}">${escapeHtml(item.pos)}</span>
+                </div>
+              </div>
+
+              <!-- Audio & Favorite -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="speakWord('${escapeHtml(item.word)}', 'en-US')" title="Pelafalan US" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-600 hover:text-brand-600 text-[11px] font-bold transition">
+                  🔊 US
+                </button>
+                <button onclick="speakWord('${escapeHtml(item.word)}', 'en-GB')" title="Pelafalan UK" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-600 hover:text-brand-600 text-[11px] font-bold transition">
+                  UK
+                </button>
+                <button onclick="toggleFavorite(${item.id})" title="Favorit" class="p-1.5 rounded-lg hover:bg-amber-50 transition ${item.favorite ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Meaning -->
+            <div class="mt-2.5">
+              <p onclick="this.classList.toggle('revealed')" class="text-sm font-bold text-brand-700 ${blurMode ? 'blur-meaning' : ''}">
+                ${escapeHtml(item.meaning)}
+              </p>
+            </div>
+
+            <!-- Example Sentence -->
+            ${item.example ? `
+              <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs space-y-0.5">
+                <p class="text-slate-700 italic">"${escapeHtml(item.example)}"</p>
+                ${item.exampleId ? `<p class="text-slate-400 ${blurMode ? 'blur-meaning' : ''}" onclick="this.classList.toggle('revealed')">${escapeHtml(item.exampleId)}</p>` : ''}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Bottom Actions: Mastered + Edit/Delete -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="toggleMastered(${item.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${item.mastered ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'}">
+              <span>${item.mastered ? '✓ Sudah Hafal' : '○ Tandai Hafal'}</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <button onclick="openEditModal(${item.id})" title="Edit kata" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+              </button>
+              <button onclick="deleteVocab(${item.id})" title="Hapus kata" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 4. AUDIO SPEECH SYNTHESIS
+    // =========================================================================
+    function speakWord(text, lang = "en-US") {
+      if (!("speechSynthesis" in window)) {
+        showToast("Browser kamu tidak mendukung fitur suara.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 5. TOGGLE MASTERED, FAVORITE, ADD, EDIT, DELETE
+    // =========================================================================
+    function toggleMastered(id) {
+      const item = vocabList.find(v => v.id === id);
+      if (!item) return;
+      item.mastered = !item.mastered;
+      saveToStorage();
+      renderVocab();
+    }
+
+    function toggleFavorite(id) {
+      const item = vocabList.find(v => v.id === id);
+      if (!item) return;
+      item.favorite = !item.favorite;
+      saveToStorage();
+      renderVocab();
+    }
+
+    function deleteVocab(id) {
+      if (!confirm("Hapus kosakata ini?")) return;
+      vocabList = vocabList.filter(v => v.id !== id);
+      saveToStorage();
+      renderVocab();
+      showToast("Kosakata berhasil dihapus.");
+    }
+
+    // Modal Add / Edit
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Tambah Kosakata Baru";
+      document.getElementById("addModeTabs").classList.remove("hidden");
+      document.getElementById("editId").value = "";
+      document.getElementById("singleForm").reset();
+      document.getElementById("bulkForm").reset();
+      switchAddTab("single");
+      document.getElementById("vocabModal").classList.remove("hidden");
+      document.getElementById("vocabModal").classList.add("flex");
+    }
+
+    function openEditModal(id) {
+      const item = vocabList.find(v => v.id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Edit Kosakata";
+      document.getElementById("addModeTabs").classList.add("hidden");
+      switchAddTab("single");
+
+      document.getElementById("editId").value = item.id;
+      document.getElementById("inputWord").value = item.word;
+      document.getElementById("inputPos").value = item.pos;
+      document.getElementById("inputMeaning").value = item.meaning;
+      document.getElementById("inputExample").value = item.example || "";
+      document.getElementById("inputExampleId").value = item.exampleId || "";
+
+      document.getElementById("vocabModal").classList.remove("hidden");
+      document.getElementById("vocabModal").classList.add("flex");
+    }
+
+    function closeAddModal() {
+      document.getElementById("vocabModal").classList.add("hidden");
+      document.getElementById("vocabModal").classList.remove("flex");
+    }
+
+    function switchAddTab(mode) {
+      const singleForm = document.getElementById("singleForm");
+      const bulkForm = document.getElementById("bulkForm");
+      const tabSingle = document.getElementById("tabSingle");
+      const tabBulk = document.getElementById("tabBulk");
+
+      if (mode === "single") {
+        singleForm.classList.remove("hidden");
+        bulkForm.classList.add("hidden");
+        tabSingle.className = "pb-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-600";
+        tabBulk.className = "pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      } else {
+        singleForm.classList.add("hidden");
+        bulkForm.classList.remove("hidden");
+        tabBulk.className = "pb-2.5 text-xs font-bold border-b-2 border-brand-600 text-brand-600";
+        tabSingle.className = "pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      }
+    }
+
+    function saveSingleVocab(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const word = document.getElementById("inputWord").value.trim();
+      const pos = document.getElementById("inputPos").value;
+      const meaning = document.getElementById("inputMeaning").value.trim();
+      const example = document.getElementById("inputExample").value.trim();
+      const exampleId = document.getElementById("inputExampleId").value.trim();
+
+      if (!word || !meaning) return;
+
+      if (editId) {
+        const idx = vocabList.findIndex(v => v.id === Number(editId));
+        if (idx !== -1) {
+          vocabList[idx] = { ...vocabList[idx], word, pos, meaning, example, exampleId };
+          showToast("Kosakata berhasil diperbarui!");
+        }
+      } else {
+        const newId = vocabList.length > 0 ? Math.max(...vocabList.map(v => v.id)) + 1 : 1;
+        vocabList.unshift({
+          id: newId,
+          word,
+          pos,
+          meaning,
+          example,
+          exampleId,
+          mastered: false,
+          favorite: false
+        });
+        showToast(`"${word}" ditambahkan ke kamus!`);
+      }
+
+      saveToStorage();
+      renderVocab();
+      closeAddModal();
+    }
+
+    function saveBulkVocab(e) {
+      e.preventDefault();
+      const raw = document.getElementById("bulkTextarea").value.trim();
+      if (!raw) return;
+
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      let nextId = vocabList.length > 0 ? Math.max(...vocabList.map(v => v.id)) + 1 : 1;
+      let addedCount = 0;
+
+      const validPos = ["Verb", "Noun", "Adjective", "Adverb", "Idiom"];
+
+      lines.forEach(line => {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length === 2 && parts[0] && parts[1]) {
+          vocabList.unshift({
+            id: nextId++,
+            word: parts[0],
+            pos: "Noun",
+            meaning: parts[1],
+            example: "",
+            exampleId: "",
+            mastered: false,
+            favorite: false
+          });
+          addedCount++;
+        } else if (parts.length >= 3 && parts[0] && parts[2]) {
+          const matchedPos = validPos.find(p => p.toLowerCase() === parts[1].toLowerCase()) || "Noun";
+          vocabList.unshift({
+            id: nextId++,
+            word: parts[0],
+            pos: matchedPos,
+            meaning: parts[2],
+            example: parts[3] || "",
+            exampleId: parts[4] || "",
+            mastered: false,
+            favorite: false
+          });
+          addedCount++;
+        }
+      });
+
+      saveToStorage();
+      renderVocab();
+      closeAddModal();
+      showToast(`${addedCount} kosakata baru berhasil ditambahkan!`);
+    }
+
+    // =========================================================================
+    // 6. MINI QUIZ: TIME ATTACK (1, 2, 5 MENIT)
+    // =========================================================================
+    let quizDuration = 60;
+    let quizTimeLeft = 60;
+    let quizTimerInterval = null;
+    let quizPool = [];
+    let currentQuestion = null;
+    let quizScore = 0;
+    let quizCorrect = 0;
+    let quizTotalAnswered = 0;
+    let quizStreak = 0;
+    let quizMaxStreak = 0;
+    let isAnswering = false;
+
+    function openQuizSetup() {
+      clearInterval(quizTimerInterval);
+      document.getElementById("quizConfigView").classList.remove("hidden");
+      document.getElementById("quizPlayView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.add("hidden");
+      document.getElementById("quizModal").classList.remove("hidden");
+      document.getElementById("quizModal").classList.add("flex");
+    }
+
+    function closeQuizModal() {
+      clearInterval(quizTimerInterval);
+      document.getElementById("quizModal").classList.add("hidden");
+      document.getElementById("quizModal").classList.remove("flex");
+    }
+
+    function selectDuration(sec) {
+      quizDuration = sec;
+      document.querySelectorAll(".dur-btn").forEach(btn => {
+        if (Number(btn.dataset.sec) === sec) {
+          btn.className = "dur-btn py-2.5 rounded-xl text-xs font-extrabold border-2 border-brand-600 bg-brand-50 text-brand-700";
+        } else {
+          btn.className = "dur-btn py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
+        }
+      });
+    }
+
+    function startQuiz() {
+      const source = document.getElementById("quizSource").value;
+      if (source === "UNMASTERED") {
+        quizPool = vocabList.filter(v => !v.mastered);
+      } else if (source === "FAVORITE") {
+        quizPool = vocabList.filter(v => v.favorite);
+      } else {
+        quizPool = [...vocabList];
+      }
+
+      if (quizPool.length < 4) {
+        alert("Minimal butuh 4 kosakata pada kategori ini untuk memulai kuis!");
+        return;
+      }
+
+      quizScore = 0;
+      quizCorrect = 0;
+      quizTotalAnswered = 0;
+      quizStreak = 0;
+      quizMaxStreak = 0;
+      quizTimeLeft = quizDuration;
+
+      document.getElementById("quizConfigView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.add("hidden");
+      document.getElementById("quizPlayView").classList.remove("hidden");
+
+      updateQuizHud();
+      nextQuizQuestion();
+
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        quizTimeLeft--;
+        updateQuizHud();
+        if (quizTimeLeft <= 0) {
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateQuizHud() {
+      const mins = String(Math.floor(quizTimeLeft / 60)).padStart(2, "0");
+      const secs = String(quizTimeLeft % 60).padStart(2, "0");
+      document.getElementById("quizTimer").textContent = `${mins}:${secs}`;
+      document.getElementById("quizScore").textContent = quizScore;
+
+      const pct = Math.max(0, (quizTimeLeft / quizDuration) * 100);
+      document.getElementById("quizTimeBar").style.width = `${pct}%`;
+
+      const streakEl = document.getElementById("quizStreak");
+      if (quizStreak >= 2) {
+        streakEl.textContent = `🔥 ${quizStreak}x`;
+        streakEl.classList.remove("hidden");
+      } else {
+        streakEl.classList.add("hidden");
+      }
+    }
+
+    function nextQuizQuestion() {
+      isAnswering = false;
+      const dirSetting = document.getElementById("quizDirection").value;
+      const isEnToId = dirSetting === "EN_ID" ? true : dirSetting === "ID_EN" ? false : Math.random() > 0.5;
+
+      const target = quizPool[Math.floor(Math.random() * quizPool.length)];
+      const distractors = vocabList
+        .filter(v => v.id !== target.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      currentQuestion = { target, isEnToId, options };
+
+      document.getElementById("quizPromptLabel").textContent = isEnToId
+        ? "Pilih arti bahasa Indonesia yang tepat:"
+        : "Pilih kosakata bahasa Inggris yang tepat:";
+      document.getElementById("quizQuestionWord").textContent = isEnToId ? target.word : target.meaning;
+      document.getElementById("quizQuestionPos").textContent = target.pos;
+      document.getElementById("quizSpeakBtn").style.display = isEnToId ? "inline-flex" : "none";
+
+      const optionsContainer = document.getElementById("quizOptions");
+      optionsContainer.innerHTML = options.map((opt, idx) => `
+        <button
+          onclick="submitQuizAnswer(${opt.id}, this)"
+          class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-sm font-semibold text-slate-800 transition flex items-center justify-between"
+        >
+          <span>${escapeHtml(isEnToId ? opt.meaning : opt.word)}</span>
+          <span class="text-[11px] font-mono text-slate-400">[${idx + 1}]</span>
+        </button>
+      `).join("");
+    }
+
+    function speakQuizWord() {
+      if (currentQuestion && currentQuestion.target) {
+        speakWord(currentQuestion.target.word, "en-US");
+      }
+    }
+
+    function submitQuizAnswer(selectedId, btnEl) {
+      if (isAnswering) return;
+      isAnswering = true;
+      quizTotalAnswered++;
+
+      const isCorrect = selectedId === currentQuestion.target.id;
+      const allBtns = document.querySelectorAll(".quiz-opt-btn");
+
+      allBtns.forEach((btn, idx) => {
+        const optId = currentQuestion.options[idx].id;
+        if (optId === currentQuestion.target.id) {
+          btn.className = "quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-bold flex items-center justify-between";
+        } else if (optId === selectedId && !isCorrect) {
+          btn.className = "quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-bold flex items-center justify-between";
+        }
+      });
+
+      if (isCorrect) {
+        quizCorrect++;
+        quizStreak++;
+        if (quizStreak > quizMaxStreak) quizMaxStreak = quizStreak;
+        quizScore += 10 + Math.min(quizStreak * 2, 10);
+      } else {
+        quizStreak = 0;
+      }
+
+      updateQuizHud();
+      setTimeout(() => {
+        if (quizTimeLeft > 0) nextQuizQuestion();
+      }, 550);
+    }
+
+    function endQuiz() {
+      clearInterval(quizTimerInterval);
+      document.getElementById("quizPlayView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.remove("hidden");
+
+      document.getElementById("resScore").textContent = quizScore;
+      document.getElementById("resCorrect").textContent = `${quizCorrect}/${quizTotalAnswered}`;
+      document.getElementById("resStreak").textContent = `${quizMaxStreak}x`;
+    }
+
+    // Keyboard shortcut 1-4 during quiz
+    document.addEventListener("keydown", (e) => {
+      const playVisible = !document.getElementById("quizPlayView").classList.contains("hidden");
+      if (!playVisible || isAnswering) return;
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < 4 && currentQuestion && currentQuestion.options[idx]) {
+        const btns = document.querySelectorAll(".quiz-opt-btn");
+        submitQuizAnswer(currentQuestion.options[idx].id, btns[idx]);
+      }
+    });
+
+    // =========================================================================
+    // 7. BACKUP / EXPORT / IMPORT / RESET
+    // =========================================================================
+    function openBackupModal() {
+      document.getElementById("backupModal").classList.remove("hidden");
+      document.getElementById("backupModal").classList.add("flex");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backupModal").classList.add("hidden");
+      document.getElementById("backupModal").classList.remove("flex");
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(vocabList, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-kamus-vocab-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File backup berhasil diunduh!");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            vocabList = imported;
+            saveToStorage();
+            renderVocab();
+            closeBackupModal();
+            showToast(`Berhasil memuat ${imported.length} kosakata!`);
+          } else {
+            alert("Format file JSON tidak valid.");
+          }
+        } catch (err) {
+          alert("Gagal membaca file JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefault() {
+      if (!confirm("Kembalikan daftar kosakata ke bawaan awal? Data tambahanmu akan terhapus.")) return;
+      vocabList = [...DEFAULT_VOCAB];
+      saveToStorage();
+      renderVocab();
+      closeBackupModal();
+      showToast("Data direset ke bawaan awal.");
+    }
+
+    // INIT APP
+    loadVocab();
+    updateStats();
+    renderVocab();
+  </script>
+</body>
+</html>
