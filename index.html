@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamus Kosakata Pribadi</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --surface: #1e1e22;
+      --surface-hover: #27272c;
+      --border: #2f2f36;
+      --text: #f1f1f3;
+      --muted: #9a9aa6;
+      --accent: #6c8cff;
+      --accent-soft: rgba(108, 140, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      background-color: var(--bg);
+      padding: 12px 0 14px;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    select {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .card:hover {
+      background-color: var(--surface-hover);
+      border-color: #3f3f4a;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .term {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .meaning {
+      font-size: 0.95rem;
+      color: #d6d6de;
+    }
+
+    .empty-meaning {
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    mark {
+      background-color: rgba(108, 140, 255, 0.35);
+      color: #fff;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .no-results {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      background-color: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Kamus Kosakata Pribadi</h1>
+      <p class="subtitle">Cari kata bahasa Inggris atau artinya secara instan.</p>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Ketik kata atau arti..."
+          autocomplete="off"
+        />
+        <button id="clearBtn" type="button">Hapus</button>
+      </div>
+      <div class="meta-bar">
+        <span id="countText">Menampilkan 0 kata</span>
+        <div class="filter-controls">
+          <label for="pageFilter">Catatan: </label>
+          <select id="pageFilter">
+            <option value="all">Semua</option>
+            <option value="15">15</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21 pure">21 pure</option>
+            <option value="23">23</option>
+            <option value="24">Hal. 24</option>
+            <option value="25">Hal. 25</option>
+            <option value="26">Hal. 26</option>
+            <option value="27">Hal. 27</option>
+            <option value="28">Hal. 28</option>
+            <option value="29">Hal. 29</option>
+            <option value="30">Hal. 30</option>
+            <option value="31">Hal. 31</option>
+            <option value="32">Hal. 32</option>
+            <option value="33">Hal. 33</option>
+            <option value="DRAFT 3">DRAFT 3</option>
+            <option value="DRAFT 6">DRAFT 6</option>
+            <option value="DRAFT 8">DRAFT 8</option>
+          </select>
+          <select id="sortOrder">
+            <option value="az">Urut A–Z</option>
+            <option value="cat">Urut Catatan</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="word-list" id="wordList"></div>
+  </div>
+
+  <script>
+    const DICTIONARY = [
+      // Catatan 15
+      { term: "pull back", meaning: "menarik diri", page: "15" },
+      { term: "echoed", meaning: "menggema", page: "15" },
+      { term: "trunk", meaning: "bagasi mobil, batang pohon, belalai gajah, peti/koper besar, dan batang tubuh", page: "15" },
+      { term: "all in all", meaning: "secarq keseluruhan", page: "15" },
+      { term: "profoundly", meaning: "secara mendalam, sangat, atau amat", page: "15" },
+      { term: "flees", meaning: "melarikan diri", page: "15" },
+      { term: "subverts", meaning: "menumbangkan", page: "15" },
+      { term: "hostile", meaning: "bermusuhan, tidak bersahabat, agresif, memusuhi.", page: "15" },
+      { term: "boldly", meaning: "dengan berani", page: "15" },
+      { term: "fence", meaning: "", page: "15" },
+      { term: "blasts", meaning: "ledakan", page: "15" },
+      { term: "dwell", meaning: "house, apartement", page: "15" },
+      { term: "rule out", meaning: "mengesampingkan, menyingkirkan, atau memastikan", page: "15" },
+      { term: "forego", meaning: "meninggalkan", page: "15" },
+      { term: "deploy", meaning: "menggerahkan", page: "15" },
+      { term: "charge", meaning: "Tanggung jawab / tugas", page: "15" },
+
+      // Catatan 17
+      { term: "addressed", meaning: "menyampaikan", page: "17" },
+      { term: "symptom", meaning: "gejala", page: "17" },
+      { term: "peers", meaning: "teman sebaya/sejawat", page: "17" },
+      { term: "envolve", meaning: "berevolusi", page: "17" },
+      { term: "coat", meaning: "mantel", page: "17" },
+      { term: "accordingly", meaning: "sesuai itu", page: "17" },
+      { term: "stunning", meaning: "menzkjubkan", page: "17" },
+      { term: "persistent", meaning: "terus menerus, berkelanjutan, tidak mudah hilang", page: "17" },
+      { term: "Cope with", meaning: "menghadapi/mengatasi kesulitan", page: "17" },
+      { term: "exacerbate", meaning: "mempertajam, meruncing, memperburuk", page: "17" },
+      { term: "extinguish", meaning: "meredamkan", page: "17" },
+      { term: "swirl", meaning: "pusaran", page: "17" },
+      { term: "frighten", meaning: "menakuti", page: "17" },
+
+      // Catatan 18
+      { term: "coverage", meaning: "liputan, pemberitaan", page: "18" },
+      { term: "mass scala", meaning: "skala besar", page: "18" },
+      { term: "forthcoming", meaning: "segera rilis, diterbitkan, akan datang", page: "18" },
+      { term: "arsenal", meaning: "gudang senjata", page: "18" },
+      { term: "Insists", meaning: "bersikeras, tetap ngotot, atau menegaskan sesuatu dengan kuat.", page: "18" },
+      { term: "shallow", meaning: "dangkal", page: "18" },
+      { term: "destructive", meaning: "bersifat merusak, menghancurkan, memusnahkan", page: "18" },
+      { term: "envolving", meaning: "terus berkembang, berubah", page: "18" },
+      { term: "offence", meaning: "pelanggaran", page: "18" },
+      { term: "undergone", meaning: "telah mengalami", page: "18" },
+      { term: "distinctive", meaning: "khas", page: "18" },
+      { term: "fronttries", meaning: "wilayah yg blm di jelajahi", page: "18" },
+      { term: "web", meaning: "jqring", page: "18" },
+      { term: "hinder", meaning: "menghalangi, menghambat", page: "18" },
+      { term: "debris", meaning: "puing2,reruntuhan", page: "18" },
+      { term: "appointment", meaning: "pengangkatn", page: "18" },
+
+      // Catatan 19
+      { term: "designate", meaning: "menunjuk, menetapkan, atau menentukan sesuatu/seseorang untuk tujuan atau posisi tertentu.", page: "19" },
+      { term: "agile", meaning: "Gesit, lincah, tangkas, cepat beradaptasi.", page: "19" },
+      { term: "tied to", meaning: "terkait", page: "19" },
+      { term: "arguably", meaning: "biss divilzng", page: "19" },
+
+      // Catatan 20
+      { term: "Spanning", meaning: "membentang, menjangkau, atau berlangsung selama", page: "20" },
+      { term: "fractured", meaning: "merusak", page: "20" },
+      { term: "stumbled", meaning: "tersandung / terhuyung / tersendat.", page: "20" },
+      { term: "brawl", meaning: "ribut", page: "20" },
+
+      // Catatan 21 pure
+      { term: "firing", meaning: "menembakan, mlpskn tmbjkn", page: "21 pure" },
+      { term: "flurry", meaning: "mendadak", page: "21 pure" },
+      { term: "lies", meaning: "terletak", page: "21 pure" },
+      { term: "clobbered", meaning: "dipukuli habis-habisan, dihajar, atau dikalahkan telak.", page: "21 pure" },
+      { term: "pointing", meaning: "mengarah", page: "21 pure" },
+      { term: "consist", meaning: "terdiru", page: "21 pure" },
+      { term: "research suggest", meaning: "peneletian menunjukkan", page: "21 pure" },
+      { term: "trade", meaning: "perdagangan", page: "21 pure" },
+      { term: "in contrast", meaning: "sebaliknya", page: "21 pure" },
+      { term: "nestled", meaning: "terletak nyaman atau tersembunyi di suatu tempat, biasanya di antara atau dikelilingi sesuatu.", page: "21 pure" },
+
+      // Catatan 23
+      { term: "appeal", meaning: "banding", page: "23" },
+      { term: "likelihood", meaning: "", page: "23" },
+      { term: "futile", meaning: "sia-sia", page: "23" },
+      { term: "ruling", meaning: "putusan", page: "23" },
+      { term: "sosring", meaning: "melayang", page: "23" },
+      { term: "circling", meaning: "smkn ketate", page: "23" },
+      { term: "worship", meaning: "menyembzh", page: "23" },
+      { term: "layered", meaning: "berlapis-lapis", page: "23" },
+
+      // Halaman 24
+      { term: "chain", meaning: "rantai", page: "24" },
+      { term: "tangible", meaning: "something you can touch,see, or preceive physically", page: "24" },
+      { term: "date back", meaning: "sudah ada sejak", page: "24" },
+      { term: "attributed", meaning: "menghubungkn", page: "24" },
+      { term: "obscure", meaning: "mengabaikn", page: "24" },
+      { term: "conceived", meaning: "dirancang, digagas", page: "24" },
+      { term: "lag behind", meaning: "tertinggalc", page: "24" },
+      { term: "rally", meaning: "unjuk rasa", page: "24" },
+      { term: "shifted", meaning: "bergeser kearah", page: "24" },
+      { term: "waged", meaning: "melancarkn", page: "24" },
+      { term: "swing", meaning: "moving", page: "24" },
+      { term: "upside down", meaning: "mengubah", page: "24" },
+      { term: "associates", meaning: "rekannya", page: "24" },
+      { term: "offender", meaning: "kejahatan", page: "24" },
+      { term: "bill", meaning: "ruu", page: "24" },
+
+      // Halaman 25
+      { term: "quest", meaning: "pencarian", page: "25" },
+      { term: "upped", meaning: "meningkat", page: "25" },
+      { term: "rescue", meaning: "menyelamatkan", page: "25" },
+      { term: "spicy", meaning: "menarik", page: "25" },
+      { term: "retain", meaning: "memperrahankan", page: "25" },
+      { term: "stint", meaning: "kunjungan", page: "25" },
+      { term: "albeit", meaning: "although", page: "25" },
+      { term: "bruise", meaning: "memar", page: "25" },
+      { term: "wage war", meaning: "melancarkan perang", page: "25" },
+      { term: "a string of", meaning: "serangkaian", page: "25" },
+      { term: "stakes", meaning: "taruhzn", page: "25" },
+
+      // Halaman 26
+      { term: "plains", meaning: "dataran", page: "26" },
+      { term: "outlook", meaning: "pandangan/prospek", page: "26" },
+      { term: "slate", meaning: "mengkritik keras", page: "26" },
+      { term: "obliterate", meaning: "melenyapkan", page: "26" },
+      { term: "afloat", meaning: "bertahan", page: "26" },
+      { term: "crave", meaning: "dambakan", page: "26" },
+      { term: "menacing", meaning: "mengancam", page: "26" },
+      { term: "zip in", meaning: "masuk dgn cpr", page: "26" },
+
+      // Halaman 27
+      { term: "presisted", meaning: "terus berlanjut", page: "27" },
+      { term: "squander", meaning: "to waste money, time, resources, or opportunities carelessly or foolishly.", page: "27" },
+      { term: "sue", meaning: "menggugat", page: "27" },
+      { term: "imminent", meaning: "segera terjadi/ very soon", page: "27" },
+      { term: "reprise", meaning: "pengulangan, mengulang kembali, atau membawakan kembali sesuatu.", page: "27" },
+      { term: "that said", meaning: "meskipun begitu", page: "27" },
+      { term: "standout", meaning: "menonjol", page: "27" },
+      { term: "unified", meaning: "bersatu, disatukan, terpadua", page: "27" },
+      { term: "reprised", meaning: "", page: "27" },
+      { term: "immense", meaning: "Sangat besar, luar biasa luas, sangat banyak.", page: "27" },
+      { term: "decimated", meaning: "Menghancurkan sebagian besar, mengurangi secara drastis, meluluhlantakkan.", page: "27" },
+      { term: "showdowns", meaning: "Pertarungan penentuan, konfrontasi besar, duel.", page: "27" },
+      { term: "ahead of", meaning: "menjelang", page: "27" },
+      { term: "detention", meaning: "dihukum", page: "27" },
+      { term: "acclaimed", meaning: "ternama", page: "27" },
+
+      // Halaman 28
+      { term: "drills", meaning: "latihan", page: "28" },
+      { term: "who took office", meaning: "yg mnjbt", page: "28" },
+      { term: "lodged", meaning: "tertanam/mengajuka", page: "28" },
+      { term: "replenish", meaning: "", page: "28" },
+      { term: "rugged", meaning: "susah", page: "28" },
+      { term: "tranquil", meaning: "calm, quiet and peaxefull", page: "28" },
+      { term: "intact", meaning: "utuh tetap", page: "28" },
+
+      // Halaman 29
+      { term: "soar", meaning: "muncul", page: "29" },
+      { term: "custody", meaning: "pengawasan", page: "29" },
+      { term: "halt", meaning: "menghentikzn", page: "29" },
+      { term: "refuge", meaning: "tempst berlindung", page: "29" },
+      { term: "laid bare", meaning: "exposed", page: "29" },
+      { term: "spine tingling", meaning: "sangat mendebarkan, merinding, atau bikin bulu kuduk berdiri.", page: "29" },
+      { term: "matters", meaning: "hitungan", page: "29" },
+      { term: "appropriate", meaning: "terjamin", page: "29" },
+      { term: "settling", meaning: "menyelesaikan/membereskan, menetap/tinggal, berasaptasi", page: "29" },
+      { term: "overnight", meaning: "semalamq", page: "29" },
+      { term: "Steering", meaning: "pengarah", page: "29" },
+
+      // Halaman 30
+      { term: "drawbacks", meaning: "kelemahan", page: "30" },
+      { term: "length of", meaning: "jangka panjanf", page: "30" },
+      { term: "rolling", meaning: "berkelanjutan", page: "30" },
+      { term: "feels out of reach", meaning: "sulit dijangkau", page: "30" },
+      { term: "lures them", meaning: "memikat", page: "30" },
+      { term: "dentition", meaning: "sususan gigi", page: "30" },
+      { term: "tipped", meaning: "petunjuk", page: "30" },
+
+      // Halaman 31
+      { term: "narrow down", meaning: "mempersempit", page: "31" },
+      { term: "nocturnal", meaning: "", page: "31" },
+      { term: "tantalizing", meaning: "Menggoda, sangat menarik, bikin penasaran", page: "31" },
+      { term: "unearthed", meaning: "Ditemukan / digali dari dalam tanah", page: "31" },
+      { term: "preserved", meaning: "terawetkan", page: "31" },
+      { term: "iridescent", meaning: "", page: "31" },
+      { term: "greenish", meaning: "", page: "31" },
+      { term: "Iridescence", meaning: "", page: "31" },
+      { term: "shaded", meaning: "melindungi", page: "31" },
+      { term: "ridges", meaning: "", page: "31" },
+      { term: "traits", meaning: "Sifat / karakteristik / ciri khas", page: "31" },
+      { term: "diurnal", meaning: "berhubungan siang hari nectural: malam", page: "31" },
+      { term: "enchoed", meaning: "juga diutarakan", page: "31" },
+      { term: "range of", meaning: "berbagai macam", page: "31" },
+      { term: "inisted", meaning: "menegaskan", page: "31" },
+      { term: "chipers", meaning: "sandi", page: "31" },
+      { term: "embracing", meaning: "mensyuri", page: "31" },
+      { term: "dried up", meaning: "mengering", page: "31" },
+      { term: "to bar", meaning: "melarang", page: "31" },
+      { term: "citing", meaning: "", page: "31" },
+      { term: "welfare", meaning: "kesejahteraan", page: "31" },
+      { term: "winds up", meaning: "", page: "31" },
+      { term: "descent", meaning: "", page: "31" },
+      { term: "implementing", meaning: "menerapkan", page: "31" },
+      { term: "halt", meaning: "menghentikan", page: "31" },
+      { term: "challange", meaning: "hukuman", page: "31" },
+      { term: "irreparable", meaning: "impossible to fix", page: "31" },
+
+      // Halaman 32
+      { term: "is taking on", meaning: "akan bertanding", page: "32" },
+      { term: "still got it", meaning: "masih punya kemampuqn hebar", page: "32" },
+      { term: "need to be home", meaning: "pulng rumzh", page: "32" },
+      { term: "hand it over", meaning: "serahkan", page: "32" },
+      { term: "fend off", meaning: "melawanq/memakainyA", page: "32" },
+      { term: "hour hand", meaning: "jarum jam", page: "32" },
+      { term: "youre in my way", meaning: "km mnghlngi jalanku (get in the way,)", page: "32" },
+      { term: "raw strenght", meaning: "keluataan luarbiasa", page: "32" },
+      { term: "what a wonder ful age it has become", meaning: "betapa indshnyz zaman ini", page: "32" },
+      { term: "suppres", meaning: "menahan", page: "32" },
+      { term: "seized", meaning: "menyita", page: "32" },
+      { term: "struck", meaning: "Memukul / menghantam, Terkena / dilanda, menyerang", page: "32" },
+      { term: "Come to terms with", meaning: "menerima kenyataan", page: "32" },
+      { term: "overcome", meaning: "diatasi", page: "32" },
+      { term: "insist", meaning: "bersikeras", page: "32" },
+
+      // Halaman 33
+      { term: "retreat", meaning: "pertemuan", page: "33" },
+      { term: "despondent", meaning: "putus asa", page: "33" },
+      { term: "submerged", meaning: "terendam", page: "33" },
+      { term: "being looked", meaning: "diasuh", page: "33" },
+
+      // Catatan DRAFT 3
+      { term: "prevalence", meaning: "Tingkat kejadian", page: "DRAFT 3" },
+      { term: "have seen significant", meaning: "telah mengalami", page: "DRAFT 3" },
+      { term: "related", meaning: "yg/berhubungan", page: "DRAFT 3" },
+      { term: "releive", meaning: "Meredakan / mengurangi", page: "DRAFT 3" },
+      { term: "strain", meaning: "tekanan/beban/ketergantungan", page: "DRAFT 3" },
+      { term: "some contend", meaning: "", page: "DRAFT 3" },
+      { term: "inherited traits", meaning: "", page: "DRAFT 3" },
+      { term: "outbreaks", meaning: "wabah", page: "DRAFT 3" },
+      { term: "even so", meaning: "meskipun begitu", page: "DRAFT 3" },
+      { term: "lessened", meaning: "berkurang/mereda", page: "DRAFT 3" },
+      { term: "frameworks", meaning: "rangka kerja", page: "DRAFT 3" },
+      { term: "predisposition", meaning: "", page: "DRAFT 3" },
+      { term: "prompt", meaning: "cepat", page: "DRAFT 3" },
+      { term: "therefore", meaning: "oleh karena itu", page: "DRAFT 3" },
+      { term: "officials", meaning: "pejabat", page: "DRAFT 3" },
+      { term: "bleaker", meaning: "", page: "DRAFT 3" },
+      { term: "labour", meaning: "", page: "DRAFT 3" },
+      { term: "keen", meaning: "tertarik, antusias, bersemangat/sangat ingin", page: "DRAFT 3" },
+      { term: "clamping down", meaning: "", page: "DRAFT 3" },
+      { term: "drawn", meaning: "berasal/diambil dari", page: "DRAFT 3" },
+      { term: "hinted", meaning: "mengisyaratkan", page: "DRAFT 3" },
+      { term: "onward", meaning: "seterusnya", page: "DRAFT 3" },
+      { term: "settled down", meaning: "menetap", page: "DRAFT 3" },
+      { term: "rein", meaning: "kendali", page: "DRAFT 3" },
+      { term: "railed", meaning: "mencaci maki, mencela", page: "DRAFT 3" },
+
+      // Catatan DRAFT 6
+      { term: "landslides", meaning: "tanah longsor", page: "DRAFT 6" },
+      { term: "affluent", meaning: "rich", page: "DRAFT 6" },
+      { term: "entaiced", meaning: "memikat", page: "DRAFT 6" },
+      { term: "lush", meaning: "rimbun", page: "DRAFT 6" },
+      { term: "accelaration", meaning: "percepatan", page: "DRAFT 6" },
+      { term: "unevenly", meaning: "tidak merata", page: "DRAFT 6" },
+      { term: "power", meaning: "listrik", page: "DRAFT 6" },
+      { term: "state", meaning: "keadaa", page: "DRAFT 6" },
+      { term: "cliff", meaning: "tebing", page: "DRAFT 6" },
+      { term: "swallowed", meaning: "tertimbun", page: "DRAFT 6" },
+      { term: "fuels", meaning: "memicu", page: "DRAFT 6" },
+      { term: "landscape", meaning: "bentang alam", page: "DRAFT 6" },
+      { term: "firewall", meaning: "tembok penghalang", page: "DRAFT 6" },
+      { term: "Settled", meaning: "selesai, tuntas, ditetapkan, menetap, atau stabil", page: "DRAFT 6" },
+      { term: "elsewhere", meaning: "ditempat lain", page: "DRAFT 6" },
+      { term: "despair", meaning: "keputusasaan", page: "DRAFT 6" },
+      { term: "slope", meaning: "lereng", page: "DRAFT 6" },
+      { term: "laid down", meaning: "yg terbentuk", page: "DRAFT 6" },
+      { term: "weathered", meaning: "pengapukan", page: "DRAFT 6" },
+      { term: "clay", meaning: "tanah liat", page: "DRAFT 6" },
+      { term: "suction", meaning: "days hissp", page: "DRAFT 6" },
+      { term: "friction", meaning: "gesekan", page: "DRAFT 6" },
+      { term: "grains", meaning: "soil", page: "DRAFT 6" },
+      { term: "shift", meaning: "bergeser", page: "DRAFT 6" },
+      { term: "overhaul", meaning: "pemeriksaan", page: "DRAFT 6" },
+
+      // Catatan DRAFT 8
+      { term: "condemn", meaning: "mengutuk, mengvonis", page: "DRAFT 8" },
+      { term: "milestone", meaning: "an important event or stage that marks major progress in a person's life, a project, or hist (titik/tahapan penting)", page: "DRAFT 8" },
+      { term: "forefront", meaning: "garis terdepan", page: "DRAFT 8" },
+      { term: "serve as", meaning: "berfungsi sbg", page: "DRAFT 8" },
+      { term: "narrowxcramped", meaning: "sempit", page: "DRAFT 8" }
+    ];
+
+    const CATEGORY_ORDER = [
+      "15", "17", "18", "19", "20", "21 pure", "23",
+      "24", "25", "26", "27", "28", "29", "30", "31", "32", "33",
+      "DRAFT 3", "DRAFT 6", "DRAFT 8"
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const pageFilter = document.getElementById("pageFilter");
+    const sortOrder = document.getElementById("sortOrder");
+    const wordList = document.getElementById("wordList");
+    const countText = document.getElementById("countText");
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeRegex(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safeText = escapeHtml(text);
+      if (!query) return safeText;
+      const regex = new RegExp(`(${escapeRegex(query)})`, "gi");
+      return safeText.replace(regex, "<mark>$1</mark>");
+    }
+
+    function formatBadge(page) {
+      return /^\d+$/.test(page) && Number(page) >= 24 ? `Hal. ${page}` : page;
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedPage = pageFilter.value;
+      const order = sortOrder.value;
+
+      let filtered = DICTIONARY.filter((item) => {
+        const matchesPage = selectedPage === "all" || item.page === selectedPage;
+        const matchesQuery =
+          !query ||
+          item.term.toLowerCase().includes(query) ||
+          item.meaning.toLowerCase().includes(query);
+        return matchesPage && matchesQuery;
+      });
+
+      filtered.sort((a, b) => {
+        if (order === "az") {
+          return a.term.toLowerCase().localeCompare(b.term.toLowerCase());
+        }
+        const idxA = CATEGORY_ORDER.indexOf(a.page);
+        const idxB = CATEGORY_ORDER.indexOf(b.page);
+        if (idxA !== idxB) return idxA - idxB;
+        return a.term.toLowerCase().localeCompare(b.term.toLowerCase());
+      });
+
+      countText.textContent = `Menampilkan ${filtered.length} dari ${DICTIONARY.length} kata`;
+
+      if (filtered.length === 0) {
+        wordList.innerHTML = `<div class="no-results">Tidak ada kata yang cocok dengan "<strong>${escapeHtml(searchInput.value.trim())}</strong>".</div>`;
+        return;
+      }
+
+      wordList.innerHTML = filtered
+        .map((item) => {
+          const termHtml = highlightText(item.term, searchInput.value.trim());
+          const meaningHtml = item.meaning
+            ? highlightText(item.meaning, searchInput.value.trim())
+            : `<span class="empty-meaning">(belum ada arti di catatan)</span>`;
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div class="term">${termHtml}</div>
+                <span class="badge">${escapeHtml(formatBadge(item.page))}</span>
+              </div>
+              <div class="meaning">${meaningHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    searchInput.addEventListener("input", render);
+    pageFilter.addEventListener("change", render);
+    sortOrder.addEventListener("change", render);
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
